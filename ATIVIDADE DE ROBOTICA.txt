@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atividades de Robótica</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f8f8f8; margin: 0; padding: 20px; text-align: center; }
+    h1 { color: #333; }
+    section { background: white; padding: 20px; margin: 20px auto; border-radius: 12px; max-width: 500px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    button { margin: 5px; padding: 10px 15px; border: none; border-radius: 8px; background: #007BFF; color: white; font-size: 16px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    .drag-container { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+    .item { background: #ddd; padding: 10px; border-radius: 8px; cursor: grab; }
+    .dropzone { background: #f1f1f1; border: 2px dashed #bbb; min-height: 50px; width: 150px; margin: 10px auto; border-radius: 8px; display: flex; justify-content: center; align-items: center; }
+    .stars { font-size: 24px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>🤖 Atividades de Robótica</h1>  <!-- Sons de feedback --><audio id="somAcerto" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio> <audio id="somErro" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+  <!-- Quiz -->  <section>
+    <h2>1️⃣ Quiz</h2>
+    <p><strong>Pergunta 1:</strong> Qual sensor detecta distância?</p>
+    <button onclick="responderQuiz(1,true)">Sensor Ultrassônico</button>
+    <button onclick="responderQuiz(1,false)">Sensor de Toque</button><p><strong>Pergunta 2:</strong> Qual peça faz o robô se mover?</p>
+<button onclick="responderQuiz(2,true)">Motor</button>
+<button onclick="responderQuiz(2,false)">Sensor</button>
+
+<p><strong>Pergunta 3:</strong> Qual bloco é usado para iniciar o programa?</p>
+<button onclick="responderQuiz(3,true)">Bloco Play</button>
+<button onclick="responderQuiz(3,false)">Bloco de Loop</button>
+
+  </section>  <!-- Arrastar e Soltar -->  <section>
+    <h2>2️⃣ Arraste e Solte</h2>
+    <p>Arraste a peça para o nome correto:</p>
+    <div class="drag-container">
+      <div class="item" draggable="true" id="motor">Motor</div>
+      <div class="item" draggable="true" id="sensor">Sensor</div>
+      <div class="item" draggable="true" id="roda">Roda</div>
+      <div class="item" draggable="true" id="bloco">Bloco Inteligente</div>
+    </div>
+    <div class="dropzone" id="dropzone">Solte aqui</div>
+    <p id="resultado"></p>
+  </section>  <!-- Perguntas Abertas -->  <section>
+    <h2>3️⃣ Perguntas Abertas</h2>
+    <p>Para que serve o sensor de inclinação?</p>
+    <input type="text" id="resposta" placeholder="Digite sua resposta..." style="padding: 8px; width: 80%; border-radius: 8px; border: 1px solid #ccc;">
+    <button onclick="verificarResposta()">Enviar</button>
+    <p id="feedback"></p><p><strong>Nova Pergunta:</strong> O que acontece se você usar um bloco de repetição?</p>
+<input type="text" id="resposta2" placeholder="Digite sua resposta..." style="padding: 8px; width: 80%; border-radius: 8px; border: 1px solid #ccc;">
+<button onclick="verificarResposta2()">Enviar</button>
+<p id="feedback2"></p>
+
+  </section><button onclick="mostrarPontuacao()">📊 Ver Pontuação</button>
+
+  <p id="pontuacao"></p>
+  <div class="stars" id="estrelas"></div>  <script>
+    let pontuacao = 0;
+    let quizRespondido = {1: false, 2: false, 3: false};
+    const totalPontos = 6; // 3 quiz + 1 arrastar + 2 perguntas abertas
+    const somAcerto = document.getElementById('somAcerto');
+    const somErro = document.getElementById('somErro');
+
+    function tocarSom(acerto) {
+      if (acerto) {
+        somAcerto.play();
+      } else {
+        somErro.play();
+      }
+    }
+
+    function responderQuiz(pergunta, correto) {
+      if (!quizRespondido[pergunta]) {
+        if (correto) {
+          alert('✅ Resposta correta!');
+          pontuacao++;
+          tocarSom(true);
+        } else {
+          alert('❌ Resposta incorreta.');
+          tocarSom(false);
+        }
+        quizRespondido[pergunta] = true;
+      } else {
+        alert('⚠ Você já respondeu essa pergunta.');
+      }
+    }
+
+    // Arrastar e Soltar
+    const items = document.querySelectorAll('.item');
+    const dropzone = document.getElementById('dropzone');
+    const resultado = document.getElementById('resultado');
+
+    items.forEach(item => {
+      item.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text', e.target.id);
+      });
+    });
+
+    dropzone.addEventListener('dragover', e => {
+      e.preventDefault();
+    });
+
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      const id = e.dataTransfer.getData('text');
+      resultado.textContent = ✅ Você soltou: ${id};
+      pontuacao++;
+      tocarSom(true);
+    });
+
+    // Pergunta Aberta 1
+    function verificarResposta() {
+      const resposta = document.getElementById('resposta').value.toLowerCase();
+      const feedback = document.getElementById('feedback');
+
+      if (resposta.includes('detecta') || resposta.includes('posição') || resposta.includes('ângulo')) {
+        feedback.textContent = '✅ Correto! Ele detecta a posição/inclinação.';
+        feedback.style.color = 'green';
+        pontuacao++;
+        tocarSom(true);
+      } else {
+        feedback.textContent = '❌ Tente novamente. Ele detecta mudanças de ângulo/inclinação.';
+        feedback.style.color = 'red';
+        tocarSom(false);
+      }
+    }
+
+    // Pergunta Aberta 2
+    function verificarResposta2() {
+      const resposta = document.getElementById('resposta2').value.toLowerCase();
+      const feedback2 = document.getElementById('feedback2');
+
+      if (resposta.includes('repete') || resposta.includes('repetição') || resposta.includes('loop')) {
+        feedback2.textContent = '✅ Certo! O bloco de repetição faz a ação se repetir várias vezes.';
+        feedback2.style.color = 'green';
+        pontuacao++;
+        tocarSom(true);
+      } else {
+        feedback2.textContent = '❌ Tente novamente. O bloco de repetição serve para repetir ações.';
+        feedback2.style.color = 'red';
+        tocarSom(false);
+      }
+    }
+
+    function mostrarPontuacao() {
+      document.getElementById('pontuacao').textContent = 🎯 Sua pontuação: ${pontuacao} de ${totalPontos};
+
+      const estrelasDiv = document.getElementById('estrelas');
+      estrelasDiv.innerHTML = '';
+
+      if (pontuacao === totalPontos) {
+        estrelasDiv.textContent = '⭐⭐⭐ Parabéns! Pontuação Máxima!';
+      } else if (pontuacao >= totalPontos * 0.66) {
+        estrelasDiv.textContent = '⭐⭐ Muito bom! Continue assim!';
+      } else if (pontuacao >= totalPontos * 0.33) {
+        estrelasDiv.textContent = '⭐ Você está no caminho! Tente melhorar.';
+      } else {
+        estrelasDiv.textContent = '💪 Continue praticando para ganhar mais estrelas!';
+      }
+    }
+  </script></body>
+</html>
